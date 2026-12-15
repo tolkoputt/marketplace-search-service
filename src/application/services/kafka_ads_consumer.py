@@ -22,7 +22,7 @@ class KafkaAdsConsumer:
     async def run(self) -> None:
         async for msg in self._consumer:
             try:
-                await self._handle(msg.value)
+                await self._handle(msg.value)  # pyright: ignore[reportArgumentType]
             except Exception:
                 logger.exception("failed to handle message %s", msg)
                 continue
