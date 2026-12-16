@@ -19,6 +19,9 @@ uv sync
 # PostgreSQL
 docker compose up -d
 
+# Переменные окружения
+cp .env.example .env  # или отредактировать .env
+
 # Миграции
 make migrate
 
@@ -33,9 +36,13 @@ API стартует на `http://localhost:8003`.
 
 ## Переменные окружения
 
-| Переменная                | По умолчанию                                                      | Описание                           |
-|---------------------------|-------------------------------------------------------------------|------------------------------------|
-| `DATABASE_URL`            | `postgresql+asyncpg://postgres:postgres@localhost:5435/search_db` | Строка подключения к PostgreSQL    |
+| Переменная                | По умолчанию  | Описание                           |
+|---------------------------|---------------|------------------------------------|
+| `POSTGRES_HOST`           | `localhost`   | Хост PostgreSQL                    |
+| `POSTGRES_PORT`           | `5435`        | Порт PostgreSQL                    |
+| `POSTGRES_DATABASE_NAME`  | `search_db`   | Имя базы данных                    |
+| `POSTGRES_USERNAME`       | `postgres`    | Пользователь PostgreSQL            |
+| `POSTGRES_PASSWORD`       | `postgres`    | Пароль PostgreSQL                  |
 | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092`                                                  | Kafka-брокеры                      |
 | `KAFKA_TOPIC_ADS`         | `ads`                                                             | Топик с событиями объявлений       |
 | `KAFKA_CONSUMER_GROUP`    | `search-service`                                                  | consumer group                     |

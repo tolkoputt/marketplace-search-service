@@ -27,6 +27,6 @@ RUN uv sync --frozen --no-install-project --no-dev
 
 COPY . .
 
-EXPOSE 8003
+EXPOSE 8000
 
 CMD ["bash", "./run.sh"]

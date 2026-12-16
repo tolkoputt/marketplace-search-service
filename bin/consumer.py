@@ -5,10 +5,10 @@ import logging
 import httpx
 from aiokafka import AIOKafkaConsumer
 
-from src.application.services.kafka_ads_consumer import KafkaAdsConsumer
 from src.application.usecases.index_ad import IndexAd
 from src.application.usecases.remove_ad import RemoveAd
 from src.infrastructure.http.ad_client import AdServiceAdSource
+from src.infrastructure.messaging.kafka_consumer import KafkaAdsConsumer
 from src.infrastructure.persistence.database import (
     create_engine,
     create_session_factory,

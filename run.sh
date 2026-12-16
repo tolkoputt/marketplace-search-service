@@ -1,12 +1,24 @@
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
 uv run alembic upgrade head
 
-uv run python -m bin.api &
-PID_api=$!
-uv run python -m bin.consumer &
-PID_consumer=$!
+pids=()
+cleanup() {
+  kill "${pids[@]}" 2>/dev/null || true
+  wait "${pids[@]}" 2>/dev/null || true
+}
+trap cleanup TERM INT
 
-wait $PID_api $PID_consumer
+uv run python -m bin.api &
+pids+=($!)
+uv run python -m bin.consumer &
+pids+=($!)
+
+set +e
+wait -n "${pids[@]}"
+status=$?
+set -e
+cleanup
+exit "$status"
