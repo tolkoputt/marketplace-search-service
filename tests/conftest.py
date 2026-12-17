@@ -98,9 +98,11 @@ class FakeAdSource(AdSource):
     def __init__(self, snapshots: dict[int, AdSnapshot] | None = None) -> None:
         self._snapshots: dict[int, AdSnapshot] = snapshots or {}
         self.calls: list[int] = []
+        self.trace_ids: list[str] = []
 
-    async def get(self, ad_id: int) -> AdSnapshot | None:
+    async def get(self, ad_id: int, trace_id: str) -> AdSnapshot | None:
         self.calls.append(ad_id)
+        self.trace_ids.append(trace_id)
         return self._snapshots.get(ad_id)
 
     def set(self, snapshot: AdSnapshot) -> None:

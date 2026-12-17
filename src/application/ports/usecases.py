@@ -33,6 +33,7 @@ class IndexAdPort(ABC):
     async def execute(
         self,
         ad_id: int,
+        trace_id: str | None = None,
     ) -> None: ...
 
 

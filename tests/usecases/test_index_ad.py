@@ -1,5 +1,7 @@
 import pytest
 
+from src.application.exceptions import AdServiceUnavailableError
+from src.application.ports.ad_source import AdSnapshot, AdSource
 from src.application.usecases.index_ad import IndexAd
 from tests.conftest import FakeAdSource, FakeUnitOfWork, make_snapshot
 
@@ -79,3 +81,27 @@ async def test_index_ad_missing_and_not_in_index_is_noop(
 
     assert fake_uow.search.snapshot() == {}
     assert fake_uow.committed
+
+
+class FailingAdSource(AdSource):
+    async def get(self, ad_id: int, trace_id: str) -> AdSnapshot | None:
+        raise AdServiceUnavailableError("ad service is down")
+
+
+@pytest.mark.asyncio
+async def test_index_ad_unavailable_keeps_existing_document(
+    fake_uow: FakeUnitOfWork,
+    fake_ad_source: FakeAdSource,
+) -> None:
+    fake_ad_source.set(make_snapshot(ad_id=8, title="Keep me"))
+    await IndexAd(fake_uow, fake_ad_source).execute(8)
+    fake_uow.committed = False
+
+    with pytest.raises(AdServiceUnavailableError):
+        await IndexAd(fake_uow, FailingAdSource()).execute(
+            8,
+            trace_id="req-trace",
+        )
+
+    assert 8 in fake_uow.search.snapshot()
+    assert not fake_uow.committed

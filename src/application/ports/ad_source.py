@@ -18,4 +18,5 @@ class AdSource(ABC):
     async def get(
         self,
         ad_id: int,
+        trace_id: str,
     ) -> AdSnapshot | None: ...
